@@ -173,3 +173,28 @@ const ASSETS = {
     ]
 
 };
+
+const PALETTES = {
+    skin: ["#ffe0cc", "#f5c29b", "#d89b6c", "#a56943", "#6b3e26"],
+    eyes: ["#3f1e09", "#3a93ff", "#38b000", "#97541d"],
+    hair: ["#222222", "#6f4e37", "#fdd571", "#fd6625", "#fff2d8" ],
+    tops: ["#fa76d3", "#8cff66", "#72c1ef", "#bdb2ff", "#ee6e6e", "#fffa95"],
+    pants: ["#0c194d", "#1a1a1a", "#ffffff", "#1b3c12"],
+};
+
+const TABS = [
+    {id:"skin", label:"Skin", hasStyles: false, palette: "skin"},
+    { id: "eyes", label: "Eyes", hasStyles: false, palette: "eyes"},
+    {id: "mouth", label:"Mouth", hasStyles: true, assetKey:"mouth"},
+    {id: "backHair", label: "Back hair", hasStyles: true, assetKey: "backHair", palette: "hair"},
+    {id: "frontHair", label: "Front hair", hasStyles: true, assetKey:"frontHair", palette: "hair"},
+    {id: "tops", label: "Tops", hasStyles: true, assetKey: "tops", palette: "tops"},
+    {id: "pants", label: "Pants", hasStyles: true, assetKey: "pants", palette: "pants"},
+    {id:"shoes", label: "Shoes", hasStyles: true, assetKey: "shoes", palette:"tops"},
+    {id: "saved", label:"Saved", hasStyles: false, palette: null},
+
+];
+
+
+
+
