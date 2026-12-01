@@ -188,13 +188,45 @@ const TABS = [
     {id: "mouth", label:"Mouth", hasStyles: true, assetKey:"mouth"},
     {id: "backHair", label: "Back hair", hasStyles: true, assetKey: "backHair", palette: "hair"},
     {id: "frontHair", label: "Front hair", hasStyles: true, assetKey:"frontHair", palette: "hair"},
-    {id: "tops", label: "Tops", hasStyles: true, assetKey: "tops", palette: "tops"},
+    {id: "tops", label: "Tops", hasStyles: true, assetKey: "top", palette: "tops"},
     {id: "pants", label: "Pants", hasStyles: true, assetKey: "pants", palette: "pants"},
     {id:"shoes", label: "Shoes", hasStyles: true, assetKey: "shoes", palette:"tops"},
     {id: "saved", label:"Saved", hasStyles: false, palette: null},
 
 ];
 
+function pickRandom(arr) {
+    return arr[Math.floor(Math.random()*arr.length)];
+
+}
+
+function pickRandomIndex(arr) {
+    return Math.floor(Math.random() * arr.length);
+}
+
+const state = {
+    screen: "start",
+    activeTab: "skin",
+    styles: {
+        mouth: pickRandomIndex(ASSETS.mouth),
+        backHair: pickRandomIndex(ASSETS.backHair),
+        frontHair: pickRandomIndex(ASSETS.frontHair),
+        tops: pickRandomIndex(ASSETS.top),
+        pants: pickRandomIndex(ASSETS.pants),
+        shoes:pickRandomIndex(ASSETS.shoes)
+    },
+
+    colors: {
+        skin: pickRandom(PALETTES.skin),
+        eyes: pickRandom(PALETTES.eyes),
+        backHair: pickRandom(PALETTES.hairColor),
+        frontHair: pickRandom(PALETTES.hairColor),
+        tops: pickRandom(PALETTES.tops),
+        pants: pickRandom(PALETTES.pants),
+        shoes: pickRandom(PALETTES.tops)
+    },
+    savedOutfits: []
+};
 
 
 
