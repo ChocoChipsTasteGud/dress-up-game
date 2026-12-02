@@ -228,5 +228,136 @@ const state = {
     savedOutfits: []
 };
 
+function svgEl(tag, attrs={}, text =null){
+    const el= document.createElementNS(SVG_NS, tag);
+    for(const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    if (text !== null) el.textContent = text;
+    return el;
+}
+
+function openDB(){
+    return new Promise((resolve, reject) => {
+        const req = indexedDB.open("DressUpDB", 1);
+        req.onupgradeneeded = () => {
+            if(!req.result.objectStoreNames.contains("outfits")){
+                req.result.createObjectStore("outfits", {keyPath: "id", autoIncrement: true});
+
+            }
+
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+}
+
+async function saveLook(){
+    const db = await openDB();
+    const tx = db.transaction("outfits", "readwrite");
+    tx.objectStore("outfits").add({
+        name: `Look #${state.savedOutfits.length + 1}`,
+        styles: {...state.styles},
+        colors:{...state.colors}
+    });
+    await new Promise((res) => (tx.oncomplete = res));
+    await loadLooks();
+    WebGL2RenderingContext();
+}
+
+async function loadLooks(){
+    const db = await openDB();
+    const tx = db.transaction("outfits", "readonly");
+    state.savedOutfits = await new Promise((res) =>{
+        const req = tx.objectStore("outfits").getAll();
+        req.onsuccess = () => res(req.result.reverse());
+    });
+}
+
+const root = svgEl("svg", {id: "game-root", viewBox: "0 0 1100 650"});
+document.body.appendChild(root);
+
+const doll = svgEl("g",, {id: "doll"});
+const layers = {
+    backHair: svgEl("g"),
+    body: svgEl("g"),
+    shoes: svgEl("g"),
+    pants: svgEl("g"),
+    tops: svgEl("g"),
+    eyes: svgEl("g"),
+    mouth: svgEl("g"),
+    frontHaie: svgEl("g")
+};
+
+layers.body.innerHTML = ASSETS.body;
+layers.eyes.innerHTML = ASSETS.eyes;
+doll.append(
+    layers.backHair,
+    layers.body,
+    layers.shoes,
+    layers.pants,
+    layers.tops,
+    layers.eyes,
+    layers.mouth,
+    layers.frontHair
+);
+
+function tint(layer, hex) {
+    layer.querySelectorAll('[data-part="color"]').forEach((el) =>setAttribute("fill", hex));
+
+}
+
+function updateDoll(){
+    layers.backHair.innerHTML = ASSETS.backHair[state.styles.backHair].svg;
+    layers.shoes.innerHTML = ASSETS.shoes[state.styles.shoes].svg;
+    layers.pants.innerHTML = ASSETS.pants[state.styles.pants].svg;
+    layers.tops.innerHTML = ASSETS.top[state.styles.tops].svg;
+    layers.mouth.innerHTML = ASSETS.mouth[state.styles.mouth].svg;
+    layers.frontHair.innerHTML = ASSETS.frontHair[state.styles.frontHair].svg;
+
+    tint(layers.body, state.colors.skin);
+    tint(layers.eyes, state.colors.eyes);
+    tint(layers.backHair, state.colors.backHair);
+    tint(layers.frontHair, state.colors.frontHair);
+    tint(layers.tops, state.colors.tops);
+    tint(layers.pants, state.colors.pants);
+    tint(layers.shoes, state.colors.shoes);
+}
+
+function render() {
+    root.innerHTML = UI_SVGS.background;
+    if(state.screen === "start"){
+        root.appendChild(svgEl("text".{
+        x:550, y:240, "text-anchor": "middle", fill:"#fff", "font-size": 46, "font-weight": 800
+    }, "Chibi Dress-Up"));
+
+    const startBtn = svgEl("g", {transform: "translate(440,310)", cursor: "pointer"});
+    startBtn.innerHTML = UI_SVGS.startButton;
+    startBtn.onclick = ()=> {state.screen = "dressup"; render();};
+    root.appendChild(startBtn);
+    return;
+}
+
+if (state.screen === "done"){
+    root.appendChild(svgEl("rect",{x:315, y:25, width:470, height:545, rx: 24, fill: "#fff7fb"}));
+    doll.setAttribute("transform", "translate(310, 25)");
+    updateDoll();
+    root.appendChild(doll);
+
+    const editBtn = svgEl("g", {transform: "translate(440,585}", cursor: "pointer"});
+    editBtn.innerHTML = UI_SVGS.editButton;
+    editBtn.onclick = () => {state.screen = "dressup"; render();};
+    root.appendChild(editBtn);
+    return;
+}
+
+
+root.appendChild(svgEl("rect", {x:28, y:28, width: 430, height: 594, rx:24, fill: "#fff7fb"}));
+doll.setAttribute("transform", "translate(3, 35)");
+updateDoll();
+root.appendChild(doll);
+root.appendChild(svgEl('rect',{x:482, y:28, width:590, height:594, rx:24, fill:"#2f2444"}));
+
+
+
+
 
 
