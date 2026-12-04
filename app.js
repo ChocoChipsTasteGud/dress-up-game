@@ -256,6 +256,12 @@ eyebrows: [
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
+const popSound = new Audio("pop.mp3");
+popSound.volume = 0.167;
+function playPop(){
+    popSound.currentTime = 0;
+    popSound.play();
+}
 
 
 const PALETTES = {
@@ -333,6 +339,7 @@ colorPicker.addEventListener("input", () => {
 function svgEl(tag, attrs={}, text =null){
     const el= document.createElementNS(SVG_NS, tag);
     for(const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    if(tag === "text") el.setAttribute("font-family", "Comic Sans MS");
     if (text !== null) el.textContent = text;
     return el;
 }
@@ -468,12 +475,12 @@ function render() {
     root.innerHTML = UI_SVGS.background;
     if(state.screen === "start"){
         root.appendChild(svgEl("text",{
-        x:550, y:240, "text-anchor": "middle", fill:"#fff", "font-size": 46, "font-weight": 800
-    }, "Chibi Dress-Up"));
+        x:550, y:240, "text-anchor": "middle", fill:"#fff", "font-size": 55, "font-weight": 677
+    }, "Bubble's Boutique Dress-Up Game"));
 
     const startBtn = svgEl("g", {transform: "translate(440,310)", cursor: "pointer"});
     startBtn.innerHTML = UI_SVGS.startButton;
-    startBtn.onclick = ()=> {state.screen = "dressup"; render();};
+    startBtn.onclick = ()=> {playPop(); state.screen = "dressup"; render();};
     root.appendChild(startBtn);
     return;
 }
@@ -486,7 +493,7 @@ if (state.screen === "done"){
 
     const editBtn = svgEl("g", {transform: "translate(440,585)", cursor: "pointer"});
     editBtn.innerHTML = UI_SVGS.editButton;
-    editBtn.onclick = () => {state.screen = "dressup"; render();};
+    editBtn.onclick = () => { playPop(); state.screen = "dressup"; render();};
     root.appendChild(editBtn);
     return;
 }
@@ -507,12 +514,12 @@ TABS.forEach((tab, idx)=>{
     const btn = svgEl("g", {transform: `translate(${506 + col*184}, ${48 + row*48})`, cursor: "pointer"});
     btn.appendChild(svgEl("rect", {x:0, y:0, width:174,height:40, rx:10, fill:active ? "#bbf8fd": "#8ff8ff"}));
     btn.appendChild(svgEl("text", {x: 87, y: 25, "text-anchor": "middle", fill:active ? "1a1625":"fff", "font-size": 14, "font-weight": 700}, label));
-    btn.onclick = () => {state.activeTab = tab.id; render();};
+    btn.onclick = () => {playPop(); state.activeTab = tab.id; render();};
     root.appendChild(btn);
 });
 
 const tab = TABS.find((t) => t.id === state.activeTab);
-let y = 225;
+let y = 267;
 if(tab.id === "saved"){
     state.savedOutfits.slice(0, 4).forEach((item, i) =>{
         const row = svgEl("g", {transform: `translate(506, ${y+i*60})`});
@@ -522,6 +529,7 @@ if(tab.id === "saved"){
         wearBtn.appendChild(svgEl("rect", {x: 0, y: 0, width: 76, height: 32, rx: 8, fill:"#72efdd"}));
         wearBtn.appendChild(svgEl("text", {x: 38, y: 21, "text-anchor": "middle", fill: "#63f2ff", "font-size": 13, "font-weight": 700}, "Wear"));
         wearBtn.onclick = () => {
+            playPop();
             state.styles = {...item.styles};
             state.colors = {...item.colors};
             render();
@@ -541,7 +549,7 @@ if(tab.id === "saved"){
             btn.appendChild(svgEl("rect", {x: 0, y:0, width: 170, height: 46, rx: 10, fill: selected ? "#66f2ff":"#7bf6ff"}));
             btn.appendChild(svgEl("text", {x: 85, y:28, "text-anchor": "middle", fill: selected ? "#6be9ff": "#ffffff", "font-size":15, "font-weight": 700}, item.name));
 
-            btn.onclick = () => {state.styles[tab.id] = idx; render();};
+            btn.onclick = () => {playPop(); state.styles[tab.id] = idx; render();};
             root.appendChild(btn);
             
         });
@@ -549,7 +557,7 @@ if(tab.id === "saved"){
     }
 
     if(tab.palette){
-        root.appendChild(svgEl("text", {x:506, y, fill: "#e6dcff", "font-size": 15, "font-weight": 700}, `${tab.label} Color:`));
+        root.appendChild(svgEl("text", {x:506, y, fill: "#0a3c41", "font-size": 15, "font-weight": 700}, `${tab.label} Color:`));
         y+= 16;
         PALETTES[tab.palette].forEach((hex, idx) => {
             const colorKey = tab.colorKey || tab.id;
@@ -583,6 +591,7 @@ if(tab.id === "saved"){
             `;
 
             customBtn.onclick = () => {
+                playPop();
                 currentColorKey = colorKey;
                 colorPicker.value = state.colors[colorKey];
                 colorPicker.click();
@@ -597,7 +606,7 @@ if(tab.id === "saved"){
 
     const doneBtn = svgEl("g", {transform: "translate(798, 545)", cursor: "pointer"});
     doneBtn.innerHTML = UI_SVGS.doneButton;
-    doneBtn.onclick = () => {state.screen = "done"; render();};
+    doneBtn.onclick = () => {playPop(); state.screen = "done"; render();};
    
    
     root.append(saveBtn, doneBtn);
