@@ -10,7 +10,7 @@ const UI_SVGS = {
     `,
 
     saveButton: `
-    <rect x="0" y="0" width="240" height="56" rx="14" fill="72efdd"/>
+    <rect x="0" y="0" width="240" height="56" rx="14" fill="#72efdd"/>
     <text x="120" y="36" text-anchor="middle" fill="#1a1625" font-size="20" font-weight="700">Save Look</text>`,
 
     doneButton: `
@@ -459,6 +459,7 @@ if(tab.id === "saved"){
    
    
     root.append(saveBtn, doneBtn);
+}
 }
 
 (async function init() {
