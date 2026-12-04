@@ -1,4 +1,24 @@
-const SVG_NS = "http://www.w3.org/2000/svg";
+const UI_SVGS = {
+    background: `<rect width="1100" height= "650" fill="#1a1625" />`,
+    startButton: `
+    <rect x="0" y="0" width="220" height="64" rx="16" fill="#ff8fab"/>
+    <text x="110" y="40" text-anchor="middle" fill="#1a1625" font-size= "24" font-weight="700">Start</text>`,
+
+    editButton: `
+    <rect x="0" y="0" width="220" height="56" rx="14" fill="#ffd166" />
+    <text x="110" y="40" text-anchor="middle" fill="#1a1625" font-size="20" font-weight="700">Edit</text>
+    `,
+
+    saveButton: `
+    <rect x="0" y="0" width="240" height="56" rx="14" fill="72efdd"/>
+    <text x="120" y="36" text-anchor="middle" fill="#1a1625" font-size="20" font-weight="700">Save Look</text>`,
+
+    doneButton: `
+    <rect x="0" y="0" width="240" height="56" rx="14" fill="#ff8fab" />
+    <text x="120" y="36" text-anchor="middle" fill="#1a1625" font-size="20" font-weight="700">Done</text>`
+
+};
+
 const ASSETS = {
     body: `
     
@@ -174,6 +194,10 @@ const ASSETS = {
 
 };
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+
+
 const PALETTES = {
     skin: ["#ffe0cc", "#f5c29b", "#d89b6c", "#a56943", "#6b3e26"],
     eyes: ["#3f1e09", "#3a93ff", "#38b000", "#97541d"],
@@ -181,6 +205,8 @@ const PALETTES = {
     tops: ["#fa76d3", "#8cff66", "#72c1ef", "#bdb2ff", "#ee6e6e", "#fffa95"],
     pants: ["#0c194d", "#1a1a1a", "#ffffff", "#1b3c12"],
 };
+
+
 
 const TABS = [
     {id:"skin", label:"Skin", hasStyles: false, palette: "skin"},
@@ -204,6 +230,8 @@ function pickRandomIndex(arr) {
     return Math.floor(Math.random() * arr.length);
 }
 
+
+
 const state = {
     screen: "start",
     activeTab: "skin",
@@ -219,8 +247,8 @@ const state = {
     colors: {
         skin: pickRandom(PALETTES.skin),
         eyes: pickRandom(PALETTES.eyes),
-        backHair: pickRandom(PALETTES.hairColor),
-        frontHair: pickRandom(PALETTES.hairColor),
+        backHair: pickRandom(PALETTES.hair),
+        frontHair: pickRandom(PALETTES.hair),
         tops: pickRandom(PALETTES.tops),
         pants: pickRandom(PALETTES.pants),
         shoes: pickRandom(PALETTES.tops)
@@ -260,7 +288,7 @@ async function saveLook(){
     });
     await new Promise((res) => (tx.oncomplete = res));
     await loadLooks();
-    WebGL2RenderingContext();
+    render();
 }
 
 async function loadLooks(){
@@ -275,7 +303,7 @@ async function loadLooks(){
 const root = svgEl("svg", {id: "game-root", viewBox: "0 0 1100 650"});
 document.body.appendChild(root);
 
-const doll = svgEl("g",, {id: "doll"});
+const doll = svgEl("g", {id: "doll"});
 const layers = {
     backHair: svgEl("g"),
     body: svgEl("g"),
@@ -284,7 +312,7 @@ const layers = {
     tops: svgEl("g"),
     eyes: svgEl("g"),
     mouth: svgEl("g"),
-    frontHaie: svgEl("g")
+    frontHair: svgEl("g")
 };
 
 layers.body.innerHTML = ASSETS.body;
@@ -301,7 +329,7 @@ doll.append(
 );
 
 function tint(layer, hex) {
-    layer.querySelectorAll('[data-part="color"]').forEach((el) =>setAttribute("fill", hex));
+    layer.querySelectorAll('[data-part="color"]').forEach((el) =>el.setAttribute("fill", hex));
 
 }
 
@@ -325,7 +353,7 @@ function updateDoll(){
 function render() {
     root.innerHTML = UI_SVGS.background;
     if(state.screen === "start"){
-        root.appendChild(svgEl("text".{
+        root.appendChild(svgEl("text",{
         x:550, y:240, "text-anchor": "middle", fill:"#fff", "font-size": 46, "font-weight": 800
     }, "Chibi Dress-Up"));
 
@@ -342,7 +370,7 @@ if (state.screen === "done"){
     updateDoll();
     root.appendChild(doll);
 
-    const editBtn = svgEl("g", {transform: "translate(440,585}", cursor: "pointer"});
+    const editBtn = svgEl("g", {transform: "translate(440,585)", cursor: "pointer"});
     editBtn.innerHTML = UI_SVGS.editButton;
     editBtn.onclick = () => {state.screen = "dressup"; render();};
     root.appendChild(editBtn);
@@ -357,7 +385,84 @@ root.appendChild(doll);
 root.appendChild(svgEl('rect',{x:482, y:28, width:590, height:594, rx:24, fill:"#2f2444"}));
 
 
+TABS.forEach((tab, idx)=>{
+    const col = idx % 3;
+    const row = Math.floor(idx/3);
+    const active = state.activeTab === tab.id;
+    const label = tab.id === "saved" ? `Saved (${state.savedOutfits.length})` : tab.label;
+    const btn = svgEl("g", {transform: `translate(${506 + col*184}, ${48 + row*48})`, cursor: "pointer"});
+    btn.appendChild(svgEl("rect", {x:0, y:0, width:174,height:40, rx:10, fill:active ? "#ff8fab": "#433461"}));
+    btn.appendChild(svgEl("text", {x: 87, y: 25, "text-anchor": "middle", fill:active ? "1a1625":"fff", "font-size": 14, "font-weight": 700}, label));
+    btn.onclick = () => {state.activeTab = tab.id; render();};
+    root.appendChild(btn);
+});
 
+const tab = TABS.find((t) => t.id === state.activeTab);
+let y = 225;
+if(tab.id === "saved"){
+    state.savedOutfits.slice(0, 4).forEach((item, i) =>{
+        const row = svgEl("g", {transform: `translate(506, ${y+i*60})`});
+        row.appendChild(svgEl("rect", {x: 0, y: 30, fill: "fff", "font-size": 15, "font-weight": 600}, item.name));
 
+        const wearBtn = svgEl("g", {transform: "translate(450, 8)", cursor: "pointer"});
+        wearBtn.appendChild(svgEl("rect", {x: 0, y: 0, width: 76, height: 32, rx: 8, fill:"#72efdd"}));
+        wearBtn.appendChild(svgEl("text", {x: 38, y: 21, "text-anchor": "middle", fill: "#1a1625", "font-size": 13, "font-weight": 700}, "Wear"));
+        wearBtn.onclick = () => {
+            state.styles = {...item.styles};
+            state.colors = {...item.colors};
+            render();
 
+        };
 
+        row.appendChild(wearBtn);
+        root.appendChild(row);
+    });
+} else {
+    if (tab.hasStyles){
+        root.appendChild(svgEl("text", {x:506, y, fill: "e6dcff", "font-size": 15, "font-weight": 700}, `${tab.label} Style:`));
+        y += 14;
+        ASSETS[tab.assetKey].forEach((item, idx)=> {
+            const selected = state.styles[tab.id] === idx;
+            const btn = svgEl("g", {transform: `translate(${506 + idx * 182}, ${y})`, cursor: "pointer"});
+            btn.appendChild(svgEl("rect", {x: 0, y:0, width: 170, height: 46, rx: 10, fill: selected ? "#ffd166":"#433461"}));
+            btn.appendChild(svgEl("text", {x: 85, y:28, "text-anchor": "middle", fill: selected ? "#1a1625": "#ffffff", "font-size":15, "font-weight": 700}, item.name));
+
+            btn.onclick = () => {state.styles[tab.id] = idx; render();};
+            root.appendChild(btn);
+            
+        });
+        y += 80;
+    }
+
+    if(tab.palette){
+        root.appendChild(svgEl("text", {x:506, y, fill: "#e6dcff", "font-size": 15, "font-weight": 700}, `${tab.label} Color:`));
+        y+= 16;
+        PALETTES[tab.palette].forEach((hex, idx) => {
+            const selected = state.colors[tab.id] === hex;
+            const swatch = svgEl("circle", {
+                cx: 532 + idx * 72, cy: y + 24, r: 24,
+                fill: hex, stroke: selected ? "#ffffff" : "#1a1625", "stroke-width": selected ? 4 : 2,
+                cursor: "pointer"
+            });
+            swatch.onclick = () => {state.colors[tab.id] = hex; render();};
+            root.appendChild(swatch);
+        });
+    }
+
+    const saveBtn = svgEl("g", {transform: "translate(506, 545)", cursor: "pointer"});
+    saveBtn.innerHTML = UI_SVGS.saveButton;
+    saveBtn.onclick = saveLook;
+
+    const doneBtn = svgEl("g", {transform: "translate(798, 545)", cursor: "pointer"});
+    doneBtn.innerHTML = UI_SVGS.doneButton;
+    doneBtn.onclick = () => {state.screen = "done"; render();};
+   
+   
+    root.append(saveBtn, doneBtn);
+}
+
+(async function init() {
+    await loadLooks();
+
+    render()
+})();
