@@ -317,6 +317,19 @@ const state = {
     savedOutfits: []
 };
 
+const colorPicker = document.createElement("input");
+colorPicker.type = "color";
+colorPicker.style.position = "fixed";
+colorPicker.style.left = "-100px";
+document.body.appendChild(colorPicker);
+
+let currentColorKey = "";
+
+colorPicker.addEventListener("input", () => {
+    state.colors[currentColorKey] = colorPicker.value;
+    render();
+});
+
 function svgEl(tag, attrs={}, text =null){
     const el= document.createElementNS(SVG_NS, tag);
     for(const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
@@ -552,6 +565,30 @@ if(tab.id === "saved"){
             };
             root.appendChild(swatch);
         });
+
+        if(["tops", "pants", "shoes", "backHair", "frontHair", "eyes"].includes(tab.id)){
+            const colorKey = tab.colorKey || tab.id;
+
+            const customBtn = svgEl("g", {
+                transform:  `translate(506, ${y + 65}) `,
+                cursor: "pointer"
+            });
+
+            customBtn.innerHTML =  `
+            <rect width="170" height="40" rx="10" fill="#ffd166"/>
+            <text x="85" y="26" text-anchor="middle"
+                fill="#1a1625" font-size="14" font-weight="700">
+                Custom color +
+            </text>
+            `;
+
+            customBtn.onclick = () => {
+                currentColorKey = colorKey;
+                colorPicker.value = state.colors[colorKey];
+                colorPicker.click();
+            };
+            root.appendChild(customBtn);
+        }
     }
 
     const saveBtn = svgEl("g", {transform: "translate(506, 545)", cursor: "pointer"});
